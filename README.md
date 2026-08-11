@@ -259,6 +259,12 @@ The same date, a live integration check passed in a dedicated Discord test serve
 
 Unit tests cover generic 205-item pagination, Discord reaction/poll adapter mapping, duplicate users, idempotent role operations, missing members, permission errors, and partial failures. The live integration used one participant, so 100+ user reaction/poll endpoints and HTTP 429 rate-limit behavior were not reproduced against Discord; these remain explicit verification limits.
 
+## Live Discord proof
+
+![Dedicated Discord test server with a reaction and native poll](docs/discord-live-demo.png)
+
+This clean overview shows the dedicated test server, the reaction used by the CLI, and the native poll with one recorded vote. The screenshot was taken after the final cleanup run, so the temporary `Participant` role had already been removed; the full `ADD` and `REMOVE` evidence is preserved in the demo video below.
+
 ## Demo video
 
 [![Discord role CLI demo thumbnail](docs/demo-thumbnail.png)](docs/demo-video.mp4)
