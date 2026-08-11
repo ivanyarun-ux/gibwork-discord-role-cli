@@ -259,6 +259,12 @@ The same date, a live integration check passed in a dedicated Discord test serve
 
 Unit tests cover generic 205-item pagination, Discord reaction/poll adapter mapping, duplicate users, idempotent role operations, missing members, permission errors, and partial failures. The live integration used one participant, so 100+ user reaction/poll endpoints and HTTP 429 rate-limit behavior were not reproduced against Discord; these remain explicit verification limits.
 
+## Demo video
+
+[![Discord role CLI demo thumbnail](docs/demo-thumbnail.png)](docs/demo-video.mp4)
+
+The repository includes a [38-second MP4 evidence summary](docs/demo-video.mp4) with the cropped private test server, the visible `Participant` role, and the verified reaction/poll run summaries. It is an edited evidence summary rather than an uncut screen recording. The video excludes the token, `.env`, wallet data, authentication prompts, private messages, and unrelated server content.
+
 ## Demo video checklist
 
 The task demonstration should show:
