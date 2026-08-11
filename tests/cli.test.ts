@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { runCli } from '../src/cli.js';
+import { runCli, waitForDiscordClientReady } from '../src/cli.js';
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -20,5 +20,31 @@ describe('runCli command outcomes', () => {
 
     expect(errorOutput).toHaveBeenCalledWith(expect.stringContaining('Configuration error'));
     expect(errorOutput.mock.calls.flat().join(' ')).not.toContain(token);
+  });
+});
+
+describe('waitForDiscordClientReady', () => {
+  it('returns immediately when the client is already ready', async () => {
+    const client = { isReady: () => true };
+
+    await expect(waitForDiscordClientReady(client, 10, 1)).resolves.toBeUndefined();
+  });
+
+  it('waits for a client that becomes ready shortly after login', async () => {
+    let ready = false;
+    const client = { isReady: () => ready };
+    setTimeout(() => {
+      ready = true;
+    }, 5);
+
+    await expect(waitForDiscordClientReady(client, 100, 1)).resolves.toBeUndefined();
+  });
+
+  it('fails with a clear timeout when the client never becomes ready', async () => {
+    const client = { isReady: () => false };
+
+    await expect(waitForDiscordClientReady(client, 5, 1)).rejects.toThrow(
+      'Discord client did not become ready within 5 ms after login.',
+    );
   });
 });

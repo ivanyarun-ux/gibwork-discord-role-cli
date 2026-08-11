@@ -249,9 +249,15 @@ npm test
 npm run build
 ```
 
-**Recorded result (2026-08-11):** `npm run check` passed: ESLint, strict TypeScript checking, 8 test files with 39 passing tests, and the production build.
+**Recorded result (2026-08-11):** `npm run check` passed: ESLint, strict TypeScript checking, 8 test files with 42 passing tests, and the production build.
 
-Real Discord behavior must also be checked in a dedicated test server. Mocked tests should cover large paginated reaction and poll voter sets, duplicate users, idempotent role operations, missing members, permission errors, rate limits, and partial failures; they do not replace a real integration demonstration.
+The same date, a live integration check passed in a dedicated Discord test server using only **Manage Roles**, **View Channels**, and **Read Message History**:
+
+- `reactions`: one real reactor was found; dry-run planned one change; `ADD` changed one member; repeated `ADD` was unchanged; `REMOVE` changed one member; repeated `REMOVE` was unchanged.
+- `poll`: one real native-poll voter was found; the same dry-run, `ADD`, repeated `ADD`, `REMOVE`, and repeated `REMOVE` sequence passed. The expected point-in-time warning was shown because the poll was still open.
+- The first live login exposed a readiness race that mocked tests had not revealed. The CLI now waits for the Discord client to become ready, with regression coverage for immediate readiness, delayed readiness, and timeout.
+
+Unit tests cover generic 205-item pagination, Discord reaction/poll adapter mapping, duplicate users, idempotent role operations, missing members, permission errors, and partial failures. The live integration used one participant, so 100+ user reaction/poll endpoints and HTTP 429 rate-limit behavior were not reproduced against Discord; these remain explicit verification limits.
 
 ## Demo video checklist
 

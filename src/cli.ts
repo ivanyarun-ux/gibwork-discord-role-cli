@@ -20,6 +20,25 @@ function printSummary(summary: Awaited<ReturnType<typeof runRoleChanges>>, dryRu
   );
 }
 
+export async function waitForDiscordClientReady(
+  client: { isReady(): boolean },
+  timeoutMs = 10_000,
+  pollIntervalMs = 25,
+): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+
+  while (!client.isReady()) {
+    const remaining = deadline - Date.now();
+    if (remaining <= 0) {
+      throw new Error(`Discord client did not become ready within ${timeoutMs} ms after login.`);
+    }
+
+    await new Promise<void>((resolve) => {
+      setTimeout(resolve, Math.min(pollIntervalMs, remaining));
+    });
+  }
+}
+
 export async function runCli(
   args: readonly string[] = process.argv.slice(2),
   environment: NodeJS.ProcessEnv = process.env,
@@ -50,8 +69,9 @@ export async function runCli(
   try {
     logger.info('Connecting to Discord for a one-shot role update.');
     await client.login(config.token);
+    await waitForDiscordClientReady(client);
     if (!client.isReady()) {
-      throw new Error('Discord client did not become ready after login.');
+      throw new Error('Discord client unexpectedly became unavailable after login.');
     }
 
     const { guild, message } = await locateMessage(
